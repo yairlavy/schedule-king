@@ -76,7 +76,7 @@ class ChoiceFreakApi:
         index_url = f"https://choicefreak.appspot.com/{university}/index.js?period={period_code}"
         print(f"Fetching course index from {index_url}")
         cookie_str = ChoiceFreakApi.session_manager.cookie
-        res = requests.get(index_url)
+        res = requests.get(index_url, timeout=30)
         if res.status_code != 200:
             raise Exception("Failed to fetch course index")
         # Parse the JavaScript assignment to extract the JSON data
@@ -113,5 +113,5 @@ class ChoiceFreakApi:
         cookie_str = ChoiceFreakApi.session_manager.cookie
         cookies = ChoiceFreakApi.session_manager.cookie_dict(cookie_str)
         # Fetch course details using session cookies and headers
-        res = requests.get(details_url, headers=ChoiceFreakApi.HEADERS, cookies=cookies)
+        res = requests.get(details_url, headers=ChoiceFreakApi.HEADERS, cookies=cookies, timeout=30)
         return res.json() if res.status_code == 200 else []
