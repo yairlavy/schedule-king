@@ -28,7 +28,7 @@ class ChoiceFreakSessionManager:
             return self._cookie
         # Check for internet connectivity
         try:
-            res = requests.get("https://www.google.com")
+            res = requests.get("https://www.google.com", timeout=5)
             if res.status_code != 200:
                 return None
         except:
@@ -54,6 +54,7 @@ class ChoiceFreakSessionManager:
             res = requests.get(
                 "https://choicefreak.appspot.com/biu/movies/?period=4&ids=01010",
                 headers={"Cookie": cookie_str},
+                timeout=15,
             )
             res.raise_for_status()
             res.json()  # Check if the response is valid JSON

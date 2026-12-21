@@ -185,7 +185,7 @@ def fetch_and_parse_academic_data(url):
     """
     print(f"Fetching data from {url} (not from cache)...")
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=15)
         response.encoding = 'utf-8'
         response.raise_for_status() # Raise an HTTPError for bad responses (4xx or 5xx)
     except requests.exceptions.RequestException as e:

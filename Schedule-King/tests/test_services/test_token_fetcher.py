@@ -67,3 +67,17 @@ def test_fetch_file_write_error(monkeypatch):
     m.side_effect = Exception('fail')
     monkeypatch.setattr('builtins.open', m)
     tf.fetch()  # Should print error, not raise 
+
+def test_fetch_stops_when_login_is_never_completed(monkeypatch, tmp_path):
+    clock = iter(range(0, 10_000, 100))
+    monkeypatch.setattr(tf, 'requests', MagicMock())
+    tf.requests.post.return_value.json.return_value = {'auth_url': 'http://auth', 'state': 'abc'}
+    tf.requests.get.return_value.status_code = 202
+    monkeypatch.setattr(tf, 'webbrowser', MagicMock())
+    monkeypatch.setattr(tf, 'TOKEN', tmp_path / 'token.pickle')
+    monkeypatch.setattr(tf, 'time', MagicMock(monotonic=lambda: next(clock)))
+
+    tf.fetch()
+
+    assert tf.requests.get.call_count <= 3
+    assert not tf.TOKEN.exists()

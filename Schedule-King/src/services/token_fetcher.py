@@ -5,6 +5,9 @@ from google.oauth2.credentials import Credentials
 # URL of your deployed Cloud Function
 BROKER = "https://us-central1-schedule-king-463317.cloudfunctions.net/function-calendar"
 
+# Closing the browser tab without signing in must not leave the app polling forever
+LOGIN_TIMEOUT_SECONDS = 300
+
 # Path to store the token file
 TOKEN = Path(__file__).parent.parent.parent / "token.pickle"
 
@@ -12,7 +15,7 @@ def fetch():
     try:
         # 1. Request an authentication URL from the broker
         print("Starting OAuth flow...")
-        r = requests.post(f"{BROKER}/auth/start")
+        r = requests.post(f"{BROKER}/auth/start", timeout=15)
         r.raise_for_status()
         
         data = r.json()
@@ -23,8 +26,9 @@ def fetch():
 
         # 2. Poll the broker until the token is ready
         print("Waiting for authorization...")
-        while True:
-            r = requests.get(f"{BROKER}/auth/token", params={"state": state})
+        deadline = time.monotonic() + LOGIN_TIMEOUT_SECONDS
+        while time.monotonic() < deadline:
+            r = requests.get(f"{BROKER}/auth/token", params={"state": state}, timeout=15)
             if r.status_code == 200:
                 response_data = r.json()
                 creds_json = response_data["token"]
@@ -45,6 +49,8 @@ def fetch():
             else:
                 print(f"Error: {r.status_code} - {r.text}")
                 break
+        else:
+            print("Login was not completed in time")
                 
     except Exception as e:
         print(f"Error during OAuth flow: {e}")
