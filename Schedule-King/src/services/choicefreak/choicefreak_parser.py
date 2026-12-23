@@ -6,7 +6,7 @@ from src.models.time_slot import TimeSlot
 from src.services.choicefreak.choicefreak_api import ChoiceFreakApi
 import os
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Dict, Any
 
 class ChoiceFreakParser():
