@@ -4,7 +4,6 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import pyqtSignal, Qt, QSize
 from PyQt5.QtGui import QIcon, QPixmap, QPainter, QBrush, QColor
-from PyQt5.QtGui import QPainter, QBrush, QColor
 
 from typing import List
 import os

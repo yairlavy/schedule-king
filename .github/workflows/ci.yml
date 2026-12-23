@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Schedule-King
+    env:
+      QTWEBENGINE_DISABLE_SANDBOX: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2t64 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 libxcb-shape0
+      - run: pip install -r requirements.txt
+      # test_academic_parser reads the live biu.ac.il page and expects the 2024-25 dates
+      - run: python -m pytest -q --ignore=tests/test_services/test_academic_parser.py

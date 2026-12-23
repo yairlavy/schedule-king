@@ -7,6 +7,9 @@ openpyxl>=3.1.0
 pytest>=7.0.0
 pytest-qt>=4.0.0
 PyQtWebEngine
+# Newer Linux builds of Qt crash as soon as an app that uses WebEngine starts
+PyQt5-Qt5==5.15.2; sys_platform == "linux"
+PyQtWebEngine-Qt5==5.15.2; sys_platform == "linux"
 google-api-python-client>=2.0.0
 google-auth>=2.0.0
 google-api-python-client>=2.0.0
